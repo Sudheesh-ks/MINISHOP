@@ -1,4 +1,5 @@
 import {
+  Badge,
   Box,
   Button,
   Card,
@@ -6,6 +7,7 @@ import {
   CardMedia,
   Container,
   Grid,
+  IconButton,
   Pagination,
   Stack,
   Typography,
@@ -15,12 +17,16 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { logout } from "../features/auth/authSlice";
 import { fetchProducts } from "../features/products/productSlice";
+import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
+import { addToCart } from "../features/cart/cartSlice";
 
 const HomePage = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { token } = useSelector((state) => state.auth);
   const { products, loading, error } = useSelector((state) => state.products);
+  const { items } = useSelector((state) => state.cart);
+  const cartCount = items.reduce((total, item) => total + item.quantity, 0);
 
   const [page, setPage] = useState(1);
   const productsPerPage = 8;
@@ -49,6 +55,12 @@ const HomePage = () => {
       {/* Header */}
       <Box sx={{ display: "flex", alignItems: "center", mb: 4 }}>
         <Typography variant="h4">Products</Typography>
+
+        <IconButton color="primary" onClick={() => navigate("/checkout")}>
+          <Badge badgeContent={cartCount} color="error">
+            <AddShoppingCartIcon />
+          </Badge>
+        </IconButton>
 
         <Button variant="contained" sx={{ ml: "auto" }} onClick={handleLogout}>
           Logout
@@ -108,7 +120,12 @@ const HomePage = () => {
               </CardContent>
 
               <Box sx={{ p: 2 }}>
-                <Button variant="contained" fullWidth>
+                <Button
+                  variant="contained"
+                  fullWidth
+                  startIcon={<AddShoppingCartIcon />}
+                  onClick={() => dispatch(addToCart(product))}
+                >
                   Add to Cart
                 </Button>
               </Box>
